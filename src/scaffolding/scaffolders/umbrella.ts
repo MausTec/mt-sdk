@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import type { UmbrellaScaffoldSpec, ScaffoldFile, ScaffoldResult, TemplateVars } from "../types.js";
 import { getOverlay } from "../overlays/index.js";
+import { version as sdkVersion } from "../../cli/version.js";
 
 // ---------------------------------------------------------------------------
 // Templates
@@ -37,6 +38,7 @@ export function scaffoldUmbrella(
     year: String(new Date().getFullYear()),
     author: "",
     license: "MIT",
+    sdk_version: sdkVersion,
   };
 
   const base: ScaffoldFile[] = [

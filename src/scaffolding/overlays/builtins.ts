@@ -61,16 +61,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install mt-sdk
-        run: npm install -g @maustec/mt-sdk
-
+      # Installs the pinned SDK version and builds.
       - name: Build
-        run: mt-sdk build
+        uses: MausTec/mt-sdk/action@v1
+        with:
+          sdk-version: "{{ sdk_version }}"
+          command: build
 
       - name: Test
         run: mt-sdk test
@@ -82,11 +78,11 @@ export const githubCiOverlay: OverlayDescriptor = {
   description: "Add a GitHub Actions workflow that builds and tests on push",
   defaultEnabled: false,
 
-  files(_vars: TemplateVars) {
+  files(vars: TemplateVars) {
     return [
       {
         path: ".github/workflows/ci.yml",
-        content: GITHUB_CI_TEMPLATE,
+        content: render(GITHUB_CI_TEMPLATE, vars),
         overwrite: false,
       },
     ];
@@ -105,15 +101,20 @@ export const githubCiOverlay: OverlayDescriptor = {
 
 // ---------------------------------------------------------------------------
 // GitHub Actions CI Release overlay
-// Build and release using GitHub Actions on TAG push
+// Package and attach plugin archives to a GitHub release on TAG push
 // ---------------------------------------------------------------------------
 
-const GITHUB_CI_RELEASE_TEMPLATE = `\
-name: CI Release
+// A single-plugin project is tagged "v1.2.3". A workspace holds many plugins
+// that version independently, so its tags are "<plugin-name>-v1.2.3".
+const GITHUB_CI_RELEASE_PLUGIN_TEMPLATE = `\
+name: Release
 
 on:
   push:
     tags: ["v*.*.*"]
+
+permissions:
+  contents: write
 
 jobs:
   release:
@@ -123,32 +124,94 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Node
-        uses: actions/setup-node@v4
+      - name: Test
+        uses: MausTec/mt-sdk/action@v1
         with:
-          node-version: 22
+          sdk-version: "{{ sdk_version }}"
+          command: test
 
-      - name: Install mt-sdk
-        run: npm install -g @maustec/mt-sdk
+      # Fails unless the plugin's @version matches the tag.
+      - name: Package
+        run: mt-sdk package --expect-version "\${GITHUB_REF_NAME#v}"
 
-      - name: Build
-        run: mt-sdk build
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          flags=""
+          case "\${GITHUB_REF_NAME}" in *-*) flags="--prerelease" ;; esac
+          gh release create "\${GITHUB_REF_NAME}" dist/packages/* --title "\${GITHUB_REF_NAME}" --generate-notes $flags
 
-      - name: Release
-        run: mt-sdk release
+      # Reserved: publishing the same dist/packages archives to Maus Hub
+      # (\`mt-sdk release\`) will be added here once it is available.
+`;
+
+const GITHUB_CI_RELEASE_WORKSPACE_TEMPLATE = `\
+name: Release
+
+on:
+  push:
+    tags: ["*-v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Parse tag
+        id: tag
+        run: |
+          echo "name=\${GITHUB_REF_NAME%-v*}" >> "$GITHUB_OUTPUT"
+          echo "version=\${GITHUB_REF_NAME##*-v}" >> "$GITHUB_OUTPUT"
+
+      - name: Test
+        uses: MausTec/mt-sdk/action@v1
+        with:
+          sdk-version: "{{ sdk_version }}"
+          command: test
+
+      # Fails unless the plugin's name and @version match the tag.
+      - name: Package
+        env:
+          PLUGIN_NAME: \${{ steps.tag.outputs.name }}
+          PLUGIN_VERSION: \${{ steps.tag.outputs.version }}
+        run: mt-sdk package --plugin "$PLUGIN_NAME" --expect-version "$PLUGIN_VERSION"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: \${{ github.token }}
+          PLUGIN_VERSION: \${{ steps.tag.outputs.version }}
+        run: |
+          flags=""
+          case "$PLUGIN_VERSION" in *-*) flags="--prerelease" ;; esac
+          gh release create "\${GITHUB_REF_NAME}" dist/packages/* --title "\${GITHUB_REF_NAME}" --generate-notes $flags
+
+      # Reserved: publishing the same dist/packages archives to Maus Hub
+      # (\`mt-sdk release\`) will be added here once it is available.
 `;
 
 export const githubCiReleaseOverlay: OverlayDescriptor = {
   id: "github-ci-release",
   name: "GitHub Actions CI Release",
-  description: "Add a GitHub Actions workflow for release builds",
+  description: "Add a GitHub Actions workflow that packages plugins and attaches them to a GitHub release on tag push",
   defaultEnabled: false,
 
-  files(_vars: TemplateVars) {
+  files(vars: TemplateVars) {
+    const template =
+      vars["kind"] === "umbrella"
+        ? GITHUB_CI_RELEASE_WORKSPACE_TEMPLATE
+        : GITHUB_CI_RELEASE_PLUGIN_TEMPLATE;
+
     return [
       {
         path: ".github/workflows/release.yml",
-        content: GITHUB_CI_RELEASE_TEMPLATE,
+        content: render(template, vars),
         overwrite: false,
       },
     ];

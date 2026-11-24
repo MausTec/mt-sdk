@@ -254,7 +254,7 @@ function collectMembers(root: string, config: WorkspaceConfig): PluginEntry[] {
 
 /**
  * Walk up the directory tree from `from`, looking for an mt-sdk.json that
- * defines a workspace (has a `workspace` section or legacy `plugins`/`apps` arrays).
+ * defines a workspace (has a `workspace` section).
  *
  * Per-project mt-sdk.json files (with only a `plugin` section) are skipped
  * during the walk, they are project-level overrides, not workspace roots.

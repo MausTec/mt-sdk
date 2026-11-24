@@ -1,0 +1,90 @@
+name: mt-sdk
+description: Install a pinned version of the Maus-Tec plugin SDK and run an mt-sdk command (test, build, or package).
+author: Maus-Tec LLC
+
+inputs:
+  sdk-version:
+    description: >
+      Exact @maustec/mt-sdk version to install (e.g. "1.1.0"). Pinning is
+      required so that CI results and built artifacts do not change under you.
+      Provide this or sdk-version-file.
+    required: false
+  sdk-version-file:
+    description: >
+      Path (relative to the repository root) of a file containing the exact
+      mt-sdk version. Useful for sharing one pin between several workflows.
+      Ignored when sdk-version is set. Suggested name: .mt-sdk-version
+    required: false
+    default: ".mt-sdk-version"
+  command:
+    description: "mt-sdk command to run: test, build, package, or none (install only)."
+    required: false
+    default: test
+  args:
+    description: Extra arguments passed to the command, separated by spaces (e.g. "--plugin lurvens-driver").
+    required: false
+    default: ""
+  working-directory:
+    description: Directory to run the command in (the workspace root or a plugin project).
+    required: false
+    default: "."
+  node-version:
+    description: Node.js version used to run mt-sdk (mt-sdk requires 20 or later).
+    required: false
+    default: "22"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Resolve mt-sdk version
+      id: version
+      shell: bash
+      env:
+        SDK_VERSION: ${{ inputs.sdk-version }}
+        SDK_VERSION_FILE: ${{ inputs.sdk-version-file }}
+      run: |
+        version="$SDK_VERSION"
+        if [ -z "$version" ] && [ -n "$SDK_VERSION_FILE" ]; then
+          if [ ! -f "$SDK_VERSION_FILE" ]; then
+            echo "::error::sdk-version-file '$SDK_VERSION_FILE' does not exist."
+            exit 1
+          fi
+          version="$(tr -d '[:space:]' < "$SDK_VERSION_FILE")"
+        fi
+        if [ -z "$version" ]; then
+          echo "::error::Set sdk-version or sdk-version-file so the mt-sdk version is pinned."
+          exit 1
+        fi
+        if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.+-]+)?$'; then
+          echo "::error::'$version' is not an exact version such as 1.1.0; ranges and tags like 'latest' are not allowed."
+          exit 1
+        fi
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+
+    - name: Install mt-sdk
+      shell: bash
+      env:
+        SDK_VERSION: ${{ steps.version.outputs.version }}
+      run: npm install --global "@maustec/mt-sdk@$SDK_VERSION"
+
+    - name: Run mt-sdk
+      if: inputs.command != 'none'
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        MT_COMMAND: ${{ inputs.command }}
+        MT_ARGS: ${{ inputs.args }}
+      run: |
+        # Restrict available commands to sensible CI usage
+        case "$MT_COMMAND" in
+          test|build|package) ;;
+          *) echo "::error::Unsupported command '$MT_COMMAND'. Use test, build, package, or none."; exit 1 ;;
+        esac
+        # Intentionally unquoted so MT_ARGS splits into separate arguments.
+        # shellcheck disable=SC2086
+        mt-sdk "$MT_COMMAND" $MT_ARGS

@@ -5,6 +5,7 @@ import { info, warn, error, success, dim } from "../output.js";
 import { formatPluginJson, transpile } from "../../lang/index.js";
 import type { LangDiagnostic } from "../../lang/index.js";
 import { loadSdkConfig, isWorkspaceRoot } from "../../project/workspace.js";
+import { buildProject as compileProject } from "../../core/project-build.js";
 
 type ProjectType = "app" | "json-plugin" | "mtp-plugin" | "monorepo" | "unknown";
 
@@ -121,6 +122,61 @@ function buildProject(dir: string, outputDest: string): void {
   buildMtpFile(join(dir, mtpFile), outputDest);
 }
 
+/**
+ * Build every plugin in a workspace. Each .mtp member is compiled to its
+ * configured output path (default `dist/plugin.json`, relative to the member).
+ */
+function buildWorkspace(dir: string): void {
+  const project = compileProject({ cwd: dir });
+  const mtpMembers = project.members.filter((m) => m.kind === "mtp-plugin");
+  let failed = 0;
+
+  for (const member of mtpMembers) {
+    info(`Building ${member.relative}...`);
+
+    for (const diag of member.diagnostics) {
+      const loc = diag.span && diag.span.line > 0 ? dim(` (${diag.span.line}:${diag.span.col})`) : "";
+      if (diag.level === "error") error(`${member.relative}: ${diag.message}${loc}`);
+      else warn(`${member.relative}: ${diag.message}${loc}`);
+    }
+
+    if (!member.ok || member.outPath === null) {
+      failed++;
+      continue;
+    }
+
+    writeOutput(member.outPath, member.json);
+  }
+
+  for (const member of project.members) {
+    if (member.kind === "json-plugin" && !member.ok) {
+      error(member.diagnostics[0]?.message ?? `${member.relative}: invalid plugin.json`);
+      failed++;
+    }
+  }
+
+  const jsonOnly = project.members.filter((m) => m.kind === "json-plugin" && m.ok).length;
+
+  if (jsonOnly > 0) info(`${jsonOnly} JSON plugin(s) have nothing to build.`);
+
+  if (project.skipped.length > 0) {
+    info(`Skipped ${project.skipped.length} member(s) with no build tooling yet: ${project.skipped.map((s) => s.relative).join(", ")}`);
+  }
+
+  if (mtpMembers.length === 0 && failed === 0) {
+    warn("No .mtp plugins found in workspace members.");
+    return;
+  }
+
+  if (failed > 0) {
+    error(`${failed} plugin(s) failed to build.`);
+    process.exitCode = 1;
+    return;
+  }
+
+  success(`Built ${mtpMembers.length} plugin(s).`);
+}
+
 export const buildCommand = new Command("build")
   .description("Compile .mtp plugin sources to plugin.json")
   .argument("[path]", "file or directory to build (default: cwd)")
@@ -171,7 +227,13 @@ export const buildCommand = new Command("build")
       buildProject(projectDir, outputDest);
       break;
     case "monorepo":
-      info("Monorepo detected, will build all projects. (not yet implemented)");
+      if (opts.out !== undefined) {
+        error("--out is not supported when building a workspace; each plugin writes to its own configured output.");
+        process.exitCode = 1;
+        break;
+      }
+      
+      buildWorkspace(projectDir);
       break;
     default:
       warn("Unable to detect project type. Ensure the current directory contains an mt-sdk.json, manifest.json, plugin.json, or *.mtp file.");

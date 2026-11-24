@@ -2,6 +2,7 @@ import { resolve } from "node:path";
 import type { PluginScaffoldSpec, ScaffoldFile, ScaffoldResult, TemplateVars } from "../types.js";
 import { render } from "../render.js";
 import { getOverlay } from "../overlays/index.js";
+import { version as sdkVersion } from "../../cli/version.js";
 
 // ---------------------------------------------------------------------------
 // Templates
@@ -88,6 +89,7 @@ export function scaffoldPlugin(
     author: spec.author,
     license: "MIT",
     year: String(new Date().getFullYear()),
+    sdk_version: sdkVersion,
   };
 
   const base: ScaffoldFile[] = [

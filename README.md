@@ -71,6 +71,19 @@ And build your `.mtp` source into the JSON the device loads (specifying the file
 mt-sdk build plugin.mtp
 ```
 
+Repositories with many plugins use a workspace `mt-sdk.json`; `mt-sdk build` and
+`mt-sdk test` then cover every member. To produce distributable archives
+(`<name>-<version>.zip` plus a SHA-256 checksum):
+
+```bash
+mt-sdk package
+```
+
+The compiled `plugin.json` is a build artifact, so keep only the `.mtp` source in
+git and distribute packages through releases. A reusable GitHub Action
+(`MausTec/mt-sdk/action`) runs `test`, `build` or `package` with a pinned SDK
+version. See the [packaging guide](./docs/src/content/docs/guides/packaging-and-releases.md).
+
 ## The MTP language
 
 MTP plugins describe how a device should react to events, like a Bluetooth

@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `mt-sdk package`: builds plugins into deterministic `<name>-<version>.zip`
+  archives with `.sha256` checksum files (installable by unzipping into a
+  device's `plugins/` folder). Supports `--plugin`, `--expect-version`,
+  `--out`, `--dry-run` and `--json`. This is the artifact the future
+  `mt-sdk release` (publish to Maus-Hub) will upload.
+- `mt-sdk build` now builds every plugin in a workspace (to each member's
+  configured `out`, default `dist/plugin.json`).
+- Reusable GitHub composite action (`MausTec/mt-sdk/action`) that installs a
+  pinned SDK version and runs `test`, `build` or `package`.
+
+### Changed
+
+- The `github-ci` and `github-ci-release` overlays use the composite action and
+  pin the SDK version that scaffolded them. The release overlay now packages
+  plugins and attaches them to a GitHub release instead of calling
+  `mt-sdk release`, which does not exist yet.
+
 - Bumped `@maustec/mt-runtimes` dependency to its v1 release.
 
 ## [1.0.0] - 2026-09-16

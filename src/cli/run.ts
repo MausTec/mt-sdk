@@ -2,6 +2,7 @@ import { Command } from "commander";
 import { version } from "./version.js";
 import { validateCommand } from "./commands/validate.js";
 import { buildCommand } from "./commands/build.js";
+import { packageCommand } from "./commands/package.js";
 import { simulateCommand } from "./commands/simulate.js";
 import { testCommand } from "./commands/test.js";
 import { initCommand } from "./commands/init.js";
@@ -20,6 +21,8 @@ export async function run(): Promise<void> {
     .addCommand(initCommand)
     .addCommand(validateCommand)
     .addCommand(buildCommand)
+    .addCommand(packageCommand)
+    // `release` is reserved for publishing packages to Maus Hub (package + upload).
     .addCommand(simulateCommand)
     .addCommand(testCommand);
 
