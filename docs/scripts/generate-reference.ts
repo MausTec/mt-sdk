@@ -97,6 +97,7 @@ function generateDevicePages(): void {
 
     indexLines.push(`### ${productTitle}`);
     indexLines.push("");
+    indexLines.push('<div class="version-grid">');
 
     const skuNames = Object.keys(catalog.skus);
     const skuCount = skuNames.length;
@@ -105,7 +106,7 @@ function generateDevicePages(): void {
       const entry = getSkuEntry(sku);
 
       if (entry.versions.length === 0) {
-        indexLines.push(`- **${sku}** — No published firmware versions yet`);
+        indexLines.push(`<div class="version-card is-empty"><strong>${sku}</strong><span>No published firmware versions yet</span></div>`);
         continue;
       }
 
@@ -113,7 +114,9 @@ function generateDevicePages(): void {
 
       versions.forEach((ver, order) => {
         const slug = `${sku.toLowerCase()}-${ver.version.replace(/\./g, "-")}`;
-        indexLines.push(`- [**${sku}** v${ver.version}](./${product}/${slug}/) (${ver.status})`);
+        indexLines.push(
+          `<a class="version-card" href="./${product}/${slug}/"><strong>${sku}</strong><span class="version">v${ver.version}</span><span class="badge badge-status-${ver.status}">${ver.status}</span></a>`,
+        );
 
         // Generate the per-version page, grouped under its product in the sidebar
         const api = getApiDescriptor(sku, ver.version);
@@ -125,6 +128,7 @@ function generateDevicePages(): void {
       });
     }
 
+    indexLines.push("</div>");
     indexLines.push("");
   }
 

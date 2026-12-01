@@ -63,6 +63,10 @@
     --mt-fg: #f5f8fc;
     --mt-fg-muted: rgb(255 255 255 / 0.7);
     --mt-fg-subtle: rgb(255 255 255 / 0.5);
+    --mt-ok: #4ade80;
+    --mt-warn: #fbbf24;
+    --mt-bad: #f87171;
+    --mt-violet: #c4b5fd;
 
     /* Fonts */
     --sl-font: "Figtree", ui-sans-serif, system-ui, sans-serif;
@@ -281,24 +285,288 @@ header.header .social-icons::after {
     text-underline-offset: 3px;
 }
 
+/* Sections: generous space and a hairline so the page reads as distinct blocks */
+.sl-markdown-content .sl-heading-wrapper.level-h2 {
+    margin-top: 3rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--mt-line);
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h3 {
+    margin-top: 2rem;
+}
+
+/* Inline code inside headings stays heading-sized instead of a big grey slab */
+.sl-markdown-content :is(h2, h3, h4) code {
+    background: none;
+    padding: 0;
+    font-size: 0.9em;
+    color: var(--sl-color-accent-high);
+}
+
 .sl-markdown-content :not(pre) > code {
     border-radius: 0.3rem;
 }
 
+/* Tables: bordered panels with a small-caps header row, like the OTA card headers */
 .sl-markdown-content table {
-    border-collapse: collapse;
+    border: 1px solid var(--mt-line);
+    border-radius: 0.5rem;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    display: table;
+    width: 100%;
+}
+
+@media (max-width: 40rem) {
+    .sl-markdown-content table {
+        display: block;
+        overflow-x: auto;
+    }
 }
 
 .sl-markdown-content :is(th, td) {
-    border-color: var(--mt-line);
+    border: 0;
+    border-bottom: 1px solid var(--mt-line);
+    padding: 0.6rem 0.9rem;
 }
 
-.sl-markdown-content thead tr {
+.sl-markdown-content tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.sl-markdown-content thead tr,
+.sl-markdown-content th {
     background: var(--mt-panel);
+}
+
+.sl-markdown-content th {
+    font-family: var(--mt-font-heading);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--mt-fg-subtle);
+}
+
+/* Type names read as a distinct colour; required/optional badges live in the unlabelled column */
+.sl-markdown-content td:nth-child(2) code {
+    color: var(--sl-color-accent-high);
 }
 
 .sl-markdown-content .starlight-aside {
     border-radius: 0.5rem;
+}
+
+/* Cards (API entries) */
+.api-card {
+    --card-accent: var(--mt-brand-blue);
+    padding: 1.25rem 1.5rem 1.5rem;
+    border: 1px solid var(--mt-line);
+    border-inline-start: 3px solid var(--card-accent);
+    border-radius: 0.75rem;
+    background: var(--mt-panel);
+}
+
+.api-card.api-event {
+    --card-accent: var(--mt-ok);
+}
+
+.sl-markdown-content .api-card {
+    margin-top: 1.25rem;
+}
+
+.api-card > :first-child {
+    margin-top: 0;
+}
+
+.api-card :is(h4, h3) {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.api-card table {
+    background: rgb(0 4 13 / 0.35);
+}
+
+.api-card .expressive-code {
+    --ec-brdCol: var(--mt-line);
+}
+
+/* "Arguments" / "Returns" / "Payload" labels inside a card */
+.api-card p:has(> strong:only-child) {
+    margin-top: 1.5rem;
+    font-family: var(--mt-font-heading);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--mt-fg-subtle);
+}
+
+.api-card p:has(> strong:only-child) strong {
+    font-weight: 700;
+    color: inherit;
+}
+
+/* Badges */
+.api-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.sl-markdown-content .api-badges {
+    margin-top: 0.6rem;
+}
+
+.sl-markdown-content .api-badges.api-meta {
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+}
+
+.badge {
+    --badge-color: var(--mt-fg-muted);
+    --badge-bg: rgb(255 255 255 / 0.06);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.15rem 0.65rem;
+    border: 1px solid color-mix(in srgb, var(--badge-color) 35%, transparent);
+    border-radius: 999px;
+    background: var(--badge-bg);
+    color: var(--badge-color);
+    font-family: var(--sl-font);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.badge-brand {
+    --badge-color: var(--sl-color-accent-high);
+    --badge-bg: rgb(49 136 203 / 0.16);
+}
+
+.badge-type {
+    --badge-color: var(--sl-color-accent-high);
+    --badge-bg: rgb(124 184 234 / 0.08);
+    font-family: var(--sl-font-system-mono);
+    font-weight: 500;
+}
+
+.badge-module {
+    --badge-color: var(--mt-violet);
+    --badge-bg: rgb(167 139 250 / 0.12);
+}
+
+.badge-perm {
+    --badge-color: var(--mt-warn);
+    --badge-bg: rgb(251 191 36 / 0.1);
+    font-family: var(--sl-font-system-mono);
+}
+
+.badge-perm::before {
+    content: "permission";
+    font-family: var(--sl-font);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.7;
+}
+
+.badge-required {
+    --badge-color: var(--mt-bad);
+    --badge-bg: rgb(248 113 113 / 0.1);
+}
+
+.badge-muted {
+    --badge-color: var(--mt-fg-subtle);
+}
+
+.badge-status-current {
+    --badge-color: var(--mt-ok);
+    --badge-bg: rgb(74 222 128 / 0.1);
+}
+
+.badge-status-supported {
+    --badge-color: var(--sl-color-accent-high);
+    --badge-bg: rgb(49 136 203 / 0.16);
+}
+
+.badge-status-eol {
+    --badge-color: var(--mt-bad);
+    --badge-bg: rgb(248 113 113 / 0.1);
+}
+
+/* Device version picker */
+.version-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 0.75rem;
+}
+
+.sl-markdown-content .version-grid {
+    margin-top: 0.75rem;
+}
+
+.version-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--mt-line);
+    border-radius: 0.75rem;
+    background: var(--mt-panel);
+    color: var(--mt-fg-muted);
+    text-decoration: none;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.version-card strong {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--mt-fg-subtle);
+}
+
+.version-card .version {
+    font-family: var(--mt-font-heading);
+    font-size: 1.5rem;
+    font-weight: 300;
+    color: var(--mt-fg);
+}
+
+a.version-card:hover {
+    border-color: var(--mt-brand-blue);
+    background: rgb(49 136 203 / 0.1);
+}
+
+.version-card.is-empty {
+    border-style: dashed;
+    font-size: 0.85rem;
+}
+
+/* Starlight cards on the landing page */
+.sl-markdown-content .card,
+.card {
+    border: 1px solid var(--mt-line);
+    border-radius: 0.75rem;
+    background: var(--mt-panel);
+}
+
+.card .title {
+    font-family: var(--mt-font-heading);
+    font-weight: 600;
+}
+
+.card .icon {
+    border-color: rgb(49 136 203 / 0.35);
+    background: rgb(49 136 203 / 0.16);
+    color: var(--sl-color-accent-high);
 }
 
 /* Buttons */

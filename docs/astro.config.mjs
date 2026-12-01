@@ -2,6 +2,13 @@ import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 
+// TextMate grammars shared with the VS Code extension, so docs and editor highlight identically.
+const loadGrammar = (file, name) => ({
+  ...JSON.parse(readFileSync(new URL(`../vscode/syntaxes/${file}`, import.meta.url), "utf-8")),
+  name,
+});
+const mtpLangs = [loadGrammar("mtp.tmLanguage.json", "mtp"), loadGrammar("mtp-test.tmLanguage.json", "mtp-test")];
+
 // One collapsed sidebar group per product directory written by scripts/generate-reference.ts.
 const productNames = JSON.parse(readFileSync("./scripts/product-names.json", "utf-8"));
 const devicesDir = "./src/content/docs/reference/devices";
@@ -32,6 +39,7 @@ export default defineConfig({
           href: "https://github.com/maustec/mt-sdk",
         },
       ],
+      pagination: false,
       customCss: ["./src/styles/custom.css"],
       components: {
         SiteTitle: "./src/components/SiteTitle.astro",
@@ -39,7 +47,10 @@ export default defineConfig({
         ThemeSelect: "./src/components/ThemeSelect.astro",
       },
       expressiveCode: {
-        themes: ["starlight-dark"],
+        themes: ["tokyo-night"],
+        // The translucent code background is read as near-white, which makes the contrast fixer darken every token.
+        minSyntaxHighlightingColorContrast: 0,
+        shiki: { langs: mtpLangs },
         styleOverrides: {
           borderColor: "rgb(255 255 255 / 0.1)",
           borderRadius: "0.5rem",
@@ -47,7 +58,9 @@ export default defineConfig({
           frames: {
             editorTabBarBackground: "rgb(255 255 255 / 0.04)",
             editorActiveTabBackground: "rgb(255 255 255 / 0.04)",
+            terminalBackground: "rgb(255 255 255 / 0.04)",
             terminalTitlebarBackground: "rgb(255 255 255 / 0.04)",
+            frameBoxShadowCssValue: "none",
           },
         },
       },
