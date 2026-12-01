@@ -76,7 +76,7 @@ command:
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: MausTec/mt-sdk/action@v1
+- uses: MausTec/mt-sdk/action@v1.1.0
   with:
     sdk-version: "1.1.0"   # or: sdk-version-file: .mt-sdk-version
     command: test           # test | build | package | none
@@ -93,8 +93,21 @@ the GitHub Actions overlays.
 
 ### Tagging releases
 
-The release workflow packages and attaches archives to a GitHub release when a
-tag is pushed, and fails if the tag does not match the plugin's `@version`:
+How a release is cut depends on the project:
 
-- single-plugin project: `v1.2.3`
-- workspace: `<plugin-name>-v1.2.3` (for example `lovense-driver-v1.0.0`)
+- **Single-plugin project:** push a tag like `v1.2.3`. The workflow packages the
+  plugin and fails if the tag does not match its `@version`.
+- **Workspace:** push **one** tag like `release-2026.11.24` (or run the
+  workflow manually and enter a tag name). One GitHub release is created that
+  contains the package of every plugin, a combined `SHA256SUMS`, and release
+  notes marking which plugin versions are new since the previous release.
+  Plugins keep their own `@version`; nothing is tagged per plugin.
+
+Releases are repo-wide on purpose. Per-plugin tags bury stable plugins under
+the releases of chatty ones, and GitHub does not run workflows when more than
+three tags are pushed at once, so push workspace release tags one at a time.
+
+The workspace overlay generates `.github/workflows/release.yml` and
+`.github/scripts/prepare-release.sh`. To keep example or concept plugins out of
+releases, list their names (the `name` in the compiled `plugin.json`) in the
+workflow's `EXCLUDE` variable.

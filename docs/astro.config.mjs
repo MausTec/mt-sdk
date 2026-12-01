@@ -2,6 +2,8 @@ import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 
 export default defineConfig({
+  site: "https://maustec.github.io",
+  base: "/mt-sdk",
   integrations: [
     starlight({
       title: "Maus-Tec Plugin SDK",
@@ -20,19 +22,19 @@ export default defineConfig({
       sidebar: [
         {
           label: "Guides",
-          autogenerate: { directory: "guides" },
+          items: [{ autogenerate: { directory: "guides" } }],
         },
         {
           label: "Language Reference",
-          autogenerate: { directory: "reference/language" },
+          items: [{ autogenerate: { directory: "reference/language" } }],
         },
         {
           label: "Builtin API",
-          autogenerate: { directory: "reference/builtins" },
+          items: [{ autogenerate: { directory: "reference/builtins" } }],
         },
         {
           label: "Device API",
-          autogenerate: { directory: "reference/devices", collapsed: true },
+          items: [{ autogenerate: { directory: "reference/devices", collapsed: true } }],
         },
       ],
       editLink: {

@@ -1,0 +1,87 @@
+name: Docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "src/docs/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/docs.yml"
+  # Run manually (or via repository_dispatch) to pick up new mt-runtimes releases.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+
+    steps:
+      # The reference pages are generated from mt-runtimes descriptors and the
+      # SDK sources, so both repos are checked out at the expected relative paths.
+      - name: Check out mt-runtimes
+        uses: actions/checkout@v4
+        with:
+          repository: maustec/mt-runtimes
+          path: mt-runtimes
+
+      - name: Check out mt-sdk
+        uses: actions/checkout@v4
+        with:
+          path: mt-sdk
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: mt-sdk/.nvmrc
+          cache: npm
+          cache-dependency-path: |
+            mt-sdk/package-lock.json
+            mt-sdk/docs/package-lock.json
+            mt-runtimes/package-lock.json
+
+      - name: Install and build mt-runtimes
+        working-directory: mt-runtimes
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install mt-sdk dependencies
+        working-directory: mt-sdk
+        run: npm ci
+
+      - name: Install docs dependencies
+        working-directory: mt-sdk/docs
+        run: npm ci
+
+      - name: Build docs
+        working-directory: mt-sdk/docs
+        run: npm run build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: mt-sdk/docs/dist
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

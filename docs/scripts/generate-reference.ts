@@ -88,7 +88,7 @@ function generateDevicePages(): void {
 
       for (const ver of entry.versions) {
         const slug = `${sku.toLowerCase()}-${ver.version.replace(/\./g, "-")}`;
-        indexLines.push(`- [**${sku}** v${ver.version}](/reference/devices/${slug}/) (${ver.status})`);
+        indexLines.push(`- [**${sku}** v${ver.version}](./${slug}/) (${ver.status})`);
 
         // Generate the per-version page
         const api = getApiDescriptor(sku, ver.version);
