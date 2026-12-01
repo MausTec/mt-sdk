@@ -1,0 +1,14 @@
+---
+import logo from "../assets/logo.svg";
+
+const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
+// "Maus-Tec Plugin SDK" renders as brand text plus a lighter subtitle ("Plugin SDK"), as in the OTA header.
+const [, brand = siteTitle, subtitle = ""] = siteTitle.match(/^(Maus-Tec)\s+(.*)$/) ?? [];
+---
+
+<a href={siteTitleHref} class="mt-brand">
+    <img src={logo.src} alt="" width={logo.width} height={logo.height} />
+    <span class="mt-brand-text" translate="no">
+        {brand}{subtitle && <>{" "}<span class="mt-brand-subtitle">{subtitle}</span></>}
+    </span>
+</a>

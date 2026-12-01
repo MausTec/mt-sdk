@@ -33,6 +33,24 @@ export default defineConfig({
         },
       ],
       customCss: ["./src/styles/custom.css"],
+      components: {
+        SiteTitle: "./src/components/SiteTitle.astro",
+        ThemeProvider: "./src/components/ThemeProvider.astro",
+        ThemeSelect: "./src/components/ThemeSelect.astro",
+      },
+      expressiveCode: {
+        themes: ["starlight-dark"],
+        styleOverrides: {
+          borderColor: "rgb(255 255 255 / 0.1)",
+          borderRadius: "0.5rem",
+          codeBackground: "rgb(255 255 255 / 0.04)",
+          frames: {
+            editorTabBarBackground: "rgb(255 255 255 / 0.04)",
+            editorActiveTabBackground: "rgb(255 255 255 / 0.04)",
+            terminalTitlebarBackground: "rgb(255 255 255 / 0.04)",
+          },
+        },
+      },
       sidebar: [
         {
           label: "Guides",

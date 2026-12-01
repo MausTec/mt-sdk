@@ -1,15 +1,318 @@
-/* MTP SDK docs custom styles */
+/*
+ * Maus-Tec docs theme. Mirrors the mt_ota design language (see mt_ota/assets/css/app.css):
+ * dark only, Figtree body, Manrope headings, brand blue on near-black with soft blue glows.
+ * Keep the tokens below in sync with the @theme block there.
+ * Figtree and Manrope are licensed under the SIL Open Font License 1.1.
+ */
+
+@font-face {
+    font-family: "Figtree";
+    src: url("../assets/fonts/Figtree-latin-ext.woff2") format("woff2");
+    font-weight: 300 900;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Figtree";
+    src: url("../assets/fonts/Figtree-latin.woff2") format("woff2");
+    font-weight: 300 900;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "Manrope";
+    src: url("../assets/fonts/Manrope-latin-ext.woff2") format("woff2");
+    font-weight: 200 800;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "Manrope";
+    src: url("../assets/fonts/Manrope-latin.woff2") format("woff2");
+    font-weight: 200 800;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Brand typeface: logo lockups only, never body or UI text */
+@font-face {
+    font-family: "Nebula";
+    src: url("../assets/fonts/Nebula-Regular.otf") format("opentype");
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
 
 :root {
-    --sl-color-accent-low: #1a2332;
-    --sl-color-accent: #3188cb;
-    --sl-color-accent-high: #3188cb;
-    --sl-color-white: #e8eaed;
-    --sl-color-gray-1: #c4c8cc;
-    --sl-color-gray-2: #8b929a;
-    --sl-color-gray-3: #545a63;
-    --sl-color-gray-4: #343a42;
-    --sl-color-gray-5: #23282f;
-    --sl-color-gray-6: #181c22;
-    --sl-color-black: #12151a;
+    /* mt_ota tokens */
+    --mt-font-brand: "Nebula", "Manrope", system-ui, sans-serif;
+    --mt-ink: #00040d;
+    --mt-brand-blue: #3188cb;
+    --mt-brand-blue-deep: #2573b0;
+    --mt-surface: #0c1626;
+    --mt-panel: rgb(255 255 255 / 0.04);
+    --mt-line: rgb(255 255 255 / 0.1);
+    --mt-line-strong: rgb(255 255 255 / 0.18);
+    --mt-fg: #f5f8fc;
+    --mt-fg-muted: rgb(255 255 255 / 0.7);
+    --mt-fg-subtle: rgb(255 255 255 / 0.5);
+
+    /* Fonts */
+    --sl-font: "Figtree", ui-sans-serif, system-ui, sans-serif;
+    --mt-font-heading: "Manrope", "Figtree", ui-sans-serif, system-ui, sans-serif;
+
+    /* Starlight palette: neutral scale built from the OTA foreground/surface tokens */
+    --sl-color-white: var(--mt-fg);
+    --sl-color-gray-1: rgb(245 248 252 / 0.85);
+    --sl-color-gray-2: rgb(245 248 252 / 0.7);
+    --sl-color-gray-3: rgb(245 248 252 / 0.5);
+    --sl-color-gray-4: rgb(245 248 252 / 0.3);
+    --sl-color-gray-5: #172236;
+    --sl-color-gray-6: var(--mt-surface);
+    --sl-color-black: var(--mt-ink);
+
+    --sl-color-accent-low: rgb(49 136 203 / 0.16);
+    --sl-color-accent: var(--mt-brand-blue-deep);
+    --sl-color-accent-high: #7cb8ea;
+
+    /* Callouts and badges that Starlight builds from this hue */
+    --sl-hue-blue: 207;
+
+    --sl-color-text: var(--mt-fg-muted);
+    --sl-color-text-accent: var(--sl-color-accent-high);
+    --sl-color-text-invert: var(--mt-ink);
+    --sl-color-bg: var(--mt-ink);
+    --sl-color-bg-nav: rgb(0 4 13 / 0.72);
+    --sl-color-bg-sidebar: transparent;
+    --sl-color-bg-inline-code: rgb(255 255 255 / 0.08);
+    --sl-color-hairline-light: var(--mt-line-strong);
+    --sl-color-hairline: var(--mt-line);
+    --sl-color-hairline-shade: var(--mt-line);
+    --sl-color-backdrop-overlay: rgb(0 4 13 / 0.7);
+
+    --sl-text-body: 1.0625rem;
+    --sl-line-height: 1.7;
+}
+
+/* The mobile drawer needs an opaque surface; on desktop the sidebar floats over the glow. */
+@media (max-width: 49.99rem) {
+    :root {
+        --sl-color-bg-sidebar: var(--mt-surface);
+    }
+}
+
+html {
+    color-scheme: dark;
+}
+
+body {
+    background-color: var(--mt-ink);
+    /* Top-centre blue glow plus a bottom-left accent, as on the OTA site */
+    background-image:
+        radial-gradient(ellipse 90% 55% at 50% -8%, rgb(49 136 203 / 0.22) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 45% at -5% 105%, rgb(49 136 203 / 0.09) 0%, transparent 65%);
+    background-attachment: fixed;
+    letter-spacing: 0.02em;
+}
+
+code,
+pre,
+kbd {
+    letter-spacing: 0;
+}
+
+/* Headings */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: var(--mt-font-heading);
+    color: var(--mt-fg);
+    letter-spacing: 0;
+}
+
+h1 {
+    font-weight: 300;
+    letter-spacing: 0.01em;
+}
+
+h2,
+h3,
+h4 {
+    font-weight: 500;
+}
+
+/* Brand lockup, matching the OTA public header: h-8 icon, 1rem gap, Nebula text-lg with a muted subtitle */
+.mt-brand {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 1rem;
+    color: var(--mt-fg);
+    text-decoration: none;
+    font-family: var(--mt-font-brand);
+    font-size: 1.125rem;
+    font-weight: 400;
+    line-height: 1.25;
+    letter-spacing: 0.03em;
+}
+
+.mt-brand img {
+    height: 2rem;
+    width: auto;
+}
+
+.mt-brand-subtitle {
+    color: var(--mt-fg-muted);
+}
+
+.mt-brand-text {
+    margin-top: -3px;
+}
+
+/* OTA hides the text on narrow screens (the icon stays) */
+@media (max-width: 39.99rem) {
+    .mt-brand-text {
+        display: none;
+    }
+}
+
+/* Header and sidebars: no panels or hairlines, content floats over the page glow */
+:root {
+    /* Same proportions as the OTA public header (py-5 around a 2rem icon, px-6) */
+    --sl-nav-height: 4.5rem;
+    --sl-nav-pad-y: 1.25rem;
+    --sl-nav-pad-x: 1.5rem;
+    --sl-sidebar-width: 17rem;
+}
+
+/* Fade the page glow behind the fixed header so scrolled content doesn't collide with it */
+header.header {
+    border-bottom: 0;
+    background: none;
+}
+
+header.header .social-icons::after {
+    display: none;
+}
+
+.sidebar-pane {
+    border: none;
+}
+
+@media (min-width: 50rem) {
+    .sidebar-pane {
+        background-color: transparent;
+    }
+}
+
+.right-sidebar {
+    border-inline-start: 0;
+}
+
+.content-panel {
+    border-top: none;
+}
+
+/* Sidebar navigation: quiet by default, only the current page is highlighted */
+.sidebar-content {
+    gap: 0.5rem;
+}
+
+.sidebar-content ul ul li {
+    border-inline-start: 0;
+}
+
+.sidebar-content .large {
+    font-family: var(--mt-font-heading);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mt-fg-subtle);
+}
+
+.sidebar-content summary {
+    padding-block: 0.4rem;
+}
+
+.sidebar-content summary svg {
+    width: 0.75rem;
+    height: 0.75rem;
+    opacity: 0.6;
+}
+
+.sidebar-content a {
+    color: var(--mt-fg-muted);
+}
+
+.sidebar-content a:hover {
+    background: var(--mt-panel);
+    color: var(--mt-fg);
+}
+
+.sidebar-content a[aria-current="page"] {
+    background: rgb(49 136 203 / 0.16);
+    color: var(--sl-color-accent-high);
+    font-weight: 500;
+}
+
+/* Table of contents: lighter links, no extra emphasis until active */
+.right-sidebar a {
+    color: var(--mt-fg-subtle);
+}
+
+.right-sidebar a:hover,
+.right-sidebar a[aria-current="true"] {
+    color: var(--mt-fg);
+}
+
+/* Content */
+.sl-markdown-content a:not(:where(.not-content *)) {
+    text-underline-offset: 3px;
+}
+
+.sl-markdown-content :not(pre) > code {
+    border-radius: 0.3rem;
+}
+
+.sl-markdown-content table {
+    border-collapse: collapse;
+}
+
+.sl-markdown-content :is(th, td) {
+    border-color: var(--mt-line);
+}
+
+.sl-markdown-content thead tr {
+    background: var(--mt-panel);
+}
+
+.sl-markdown-content .starlight-aside {
+    border-radius: 0.5rem;
+}
+
+/* Buttons */
+.sl-link-button.primary {
+    background-color: var(--mt-brand-blue-deep);
+    border-color: var(--mt-brand-blue-deep);
+    color: #fff;
+}
+
+.sl-link-button.primary:hover {
+    background-color: var(--mt-brand-blue);
+    border-color: var(--mt-brand-blue);
+}
+
+::selection {
+    background: rgb(49 136 203 / 0.45);
 }
