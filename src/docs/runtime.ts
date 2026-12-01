@@ -20,6 +20,9 @@ import type {
 export function renderFunctionDoc(fn: HostFunctionDescriptor): string {
   const lines: string[] = [];
 
+  lines.push (`#### \`${fn.name}\``);
+  lines.push ("");
+
   // Signature line
   const args = (fn.args ?? []).map(formatArg).join(", ");
   const ret = fn.returns ? ` → ${fn.returns.type}` : "";
@@ -132,7 +135,7 @@ export function renderApiPage(api: ApiDescriptor): string {
     lines.push("");
     for (const [mod, fns] of fnByModule) {
       if (mod) {
-        lines.push(`### ${mod}`);
+        lines.push(`### \`${mod}\``);
         lines.push("");
       }
       for (const fn of fns) {
@@ -166,12 +169,18 @@ export function renderApiPage(api: ApiDescriptor): string {
 export function renderDevicePage(
   api: ApiDescriptor,
   productName: string,
+  sidebar?: { label: string; order: number },
 ): string {
   const lines: string[] = [];
 
   lines.push("---");
-  lines.push(`title: "${productName} (${api.sku}) v${api.version}"`);
+  lines.push(`title: "${productName} v${api.version}"`);
   lines.push(`description: "API reference for ${productName} firmware ${api.version}"`);
+  if (sidebar) {
+    lines.push("sidebar:");
+    lines.push(`  label: "${sidebar.label}"`);
+    lines.push(`  order: ${sidebar.order}`);
+  }
   lines.push("---");
   lines.push("");
   lines.push(renderApiPage(api));

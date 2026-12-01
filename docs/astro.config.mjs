@@ -1,5 +1,19 @@
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+
+// One collapsed sidebar group per product directory written by scripts/generate-reference.ts.
+const productNames = JSON.parse(readFileSync("./scripts/product-names.json", "utf-8"));
+const devicesDir = "./src/content/docs/reference/devices";
+const deviceGroups = existsSync(devicesDir)
+  ? readdirSync(devicesDir, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => ({
+        label: productNames[entry.name] ?? entry.name,
+        collapsed: true,
+        items: [{ autogenerate: { directory: `reference/devices/${entry.name}` } }],
+      }))
+  : [];
 
 export default defineConfig({
   site: "https://maustec.github.io",
@@ -34,7 +48,7 @@ export default defineConfig({
         },
         {
           label: "Device API",
-          items: [{ autogenerate: { directory: "reference/devices", collapsed: true } }],
+          items: [{ slug: "reference/devices" }, ...deviceGroups],
         },
       ],
       editLink: {

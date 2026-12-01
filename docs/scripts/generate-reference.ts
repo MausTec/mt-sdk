@@ -11,6 +11,7 @@
 import { mkdirSync, writeFileSync, rmSync, existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import productNames from "./product-names.json" with { type: "json" };
 
 // Import from the SDK source (parent directory)
 import { renderDevicePage, renderBuiltinsPage } from "../../src/docs/runtime.js";
@@ -49,6 +50,22 @@ function cleanGeneratedDir(dir: string): void {
   mkdirSync(fullPath, { recursive: true });
 }
 
+/** Semver-ish comparison; a prerelease sorts below its release. */
+function compareVersions(a: string, b: string): number {
+  const [aCore = "", aPre] = a.split("-", 2);
+  const [bCore = "", bPre] = b.split("-", 2);
+  const aParts = aCore.split(".").map(Number);
+  const bParts = bCore.split(".").map(Number);
+  for (let i = 0; i < Math.max(aParts.length, bParts.length); i++) {
+    const diff = (aParts[i] ?? 0) - (bParts[i] ?? 0);
+    if (diff !== 0) return diff;
+  }
+  if (aPre === bPre) return 0;
+  if (aPre === undefined) return 1;
+  if (bPre === undefined) return -1;
+  return aPre.localeCompare(bPre, undefined, { numeric: true });
+}
+
 // ---------------------------------------------------------------------------
 // Device reference pages
 // ---------------------------------------------------------------------------
@@ -73,12 +90,18 @@ function generateDevicePages(): void {
 
   for (const product of allProducts()) {
     const catalog = getProductCatalog(product);
-    const productTitle = product.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
+    // This is where we got "Edge O Matic" instead, which is wrong. We'll leave it as a slug.
+    // const productTitle = product.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+    const productTitle = productNames[product as keyof typeof productNames] ?? product;
 
     indexLines.push(`### ${productTitle}`);
     indexLines.push("");
 
-    for (const sku of Object.keys(catalog.skus)) {
+    const skuNames = Object.keys(catalog.skus);
+    const skuCount = skuNames.length;
+
+    for (const [skuOrder, sku] of skuNames.entries()) {
       const entry = getSkuEntry(sku);
 
       if (entry.versions.length === 0) {
@@ -86,14 +109,20 @@ function generateDevicePages(): void {
         continue;
       }
 
-      for (const ver of entry.versions) {
-        const slug = `${sku.toLowerCase()}-${ver.version.replace(/\./g, "-")}`;
-        indexLines.push(`- [**${sku}** v${ver.version}](./${slug}/) (${ver.status})`);
+      const versions = [...entry.versions].sort((a, b) => compareVersions(b.version, a.version));
 
-        // Generate the per-version page
+      versions.forEach((ver, order) => {
+        const slug = `${sku.toLowerCase()}-${ver.version.replace(/\./g, "-")}`;
+        indexLines.push(`- [**${sku}** v${ver.version}](./${product}/${slug}/) (${ver.status})`);
+
+        // Generate the per-version page, grouped under its product in the sidebar
         const api = getApiDescriptor(sku, ver.version);
-        writePage(`devices/${slug}.md`, renderDevicePage(api, productTitle));
-      }
+        const label = skuCount > 1 ? `${sku} v${ver.version}` : `v${ver.version}`;
+        writePage(
+          `devices/${product}/${slug}.md`,
+          renderDevicePage(api, productTitle, { label, order: skuOrder * 1000 + order }),
+        );
+      });
     }
 
     indexLines.push("");
