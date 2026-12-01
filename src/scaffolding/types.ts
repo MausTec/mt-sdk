@@ -45,6 +45,8 @@ export interface ScaffoldFile {
    * Default false. Used for non-desctructive overlay regeneration.
    */
   overwrite: boolean;
+  /** When true the writer marks the file executable (mode 0755), e.g. for scripts. */
+  executable?: boolean;
 }
 
 export interface ScaffoldResult {

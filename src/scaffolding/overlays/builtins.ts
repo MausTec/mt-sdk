@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { OverlayDescriptor, TemplateVars } from "../types.js";
 import { render } from "../render.js";
+import { RELEASE_WORKSPACE_SCRIPT, RELEASE_WORKSPACE_WORKFLOW_TEMPLATE } from "./release-templates.js";
 
 // ---------------------------------------------------------------------------
 // .gitignore overlay
@@ -63,7 +64,7 @@ jobs:
 
       # Installs the pinned SDK version and builds.
       - name: Build
-        uses: MausTec/mt-sdk/action@v1
+        uses: MausTec/mt-sdk/action@v{{ sdk_version }}
         with:
           sdk-version: "{{ sdk_version }}"
           command: build
@@ -101,11 +102,10 @@ export const githubCiOverlay: OverlayDescriptor = {
 
 // ---------------------------------------------------------------------------
 // GitHub Actions CI Release overlay
-// Package and attach plugin archives to a GitHub release on TAG push
+// Single plugin: tag "vX.Y.Z" releases that plugin.
+// Workspace: tag "release-YYYY.MM.DD" releases every plugin in the workspace.
 // ---------------------------------------------------------------------------
 
-// A single-plugin project is tagged "v1.2.3". A workspace holds many plugins
-// that version independently, so its tags are "<plugin-name>-v1.2.3".
 const GITHUB_CI_RELEASE_PLUGIN_TEMPLATE = `\
 name: Release
 
@@ -125,7 +125,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Test
-        uses: MausTec/mt-sdk/action@v1
+        uses: MausTec/mt-sdk/action@v{{ sdk_version }}
         with:
           sdk-version: "{{ sdk_version }}"
           command: test
@@ -146,56 +146,6 @@ jobs:
       # (\`mt-sdk release\`) will be added here once it is available.
 `;
 
-const GITHUB_CI_RELEASE_WORKSPACE_TEMPLATE = `\
-name: Release
-
-on:
-  push:
-    tags: ["*-v*.*.*"]
-
-permissions:
-  contents: write
-
-jobs:
-  release:
-    name: Release
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Parse tag
-        id: tag
-        run: |
-          echo "name=\${GITHUB_REF_NAME%-v*}" >> "$GITHUB_OUTPUT"
-          echo "version=\${GITHUB_REF_NAME##*-v}" >> "$GITHUB_OUTPUT"
-
-      - name: Test
-        uses: MausTec/mt-sdk/action@v1
-        with:
-          sdk-version: "{{ sdk_version }}"
-          command: test
-
-      # Fails unless the plugin's name and @version match the tag.
-      - name: Package
-        env:
-          PLUGIN_NAME: \${{ steps.tag.outputs.name }}
-          PLUGIN_VERSION: \${{ steps.tag.outputs.version }}
-        run: mt-sdk package --plugin "$PLUGIN_NAME" --expect-version "$PLUGIN_VERSION"
-
-      - name: Create GitHub release
-        env:
-          GH_TOKEN: \${{ github.token }}
-          PLUGIN_VERSION: \${{ steps.tag.outputs.version }}
-        run: |
-          flags=""
-          case "$PLUGIN_VERSION" in *-*) flags="--prerelease" ;; esac
-          gh release create "\${GITHUB_REF_NAME}" dist/packages/* --title "\${GITHUB_REF_NAME}" --generate-notes $flags
-
-      # Reserved: publishing the same dist/packages archives to Maus Hub
-      # (\`mt-sdk release\`) will be added here once it is available.
-`;
-
 export const githubCiReleaseOverlay: OverlayDescriptor = {
   id: "github-ci-release",
   name: "GitHub Actions CI Release",
@@ -203,15 +153,26 @@ export const githubCiReleaseOverlay: OverlayDescriptor = {
   defaultEnabled: false,
 
   files(vars: TemplateVars) {
-    const template =
-      vars["kind"] === "umbrella"
-        ? GITHUB_CI_RELEASE_WORKSPACE_TEMPLATE
-        : GITHUB_CI_RELEASE_PLUGIN_TEMPLATE;
+    if (vars["kind"] === "umbrella") {
+      return [
+        {
+          path: ".github/workflows/release.yml",
+          content: render(RELEASE_WORKSPACE_WORKFLOW_TEMPLATE, vars),
+          overwrite: false,
+        },
+        {
+          path: ".github/scripts/prepare-release.sh",
+          content: RELEASE_WORKSPACE_SCRIPT,
+          overwrite: false,
+          executable: true,
+        },
+      ];
+    }
 
     return [
       {
         path: ".github/workflows/release.yml",
-        content: render(template, vars),
+        content: render(GITHUB_CI_RELEASE_PLUGIN_TEMPLATE, vars),
         overwrite: false,
       },
     ];

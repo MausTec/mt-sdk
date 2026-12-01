@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, writeFileSync, existsSync, chmodSync } from "node:fs";
 import { join, dirname } from "node:path";
 import type { ScaffoldResult } from "./types.js";
 
@@ -29,6 +29,7 @@ export function writeScaffold(result: ScaffoldResult): WriteReport {
     try {
       mkdirSync(dirname(abs), { recursive: true });
       writeFileSync(abs, file.content, "utf-8");
+      if (file.executable) chmodSync(abs, 0o755);
       report.written.push(file.path);
     } catch (e) {
       report.errors.push({

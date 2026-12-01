@@ -22,9 +22,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The `github-ci` and `github-ci-release` overlays use the composite action and
-  pin the SDK version that scaffolded them. The release overlay now packages
-  plugins and attaches them to a GitHub release instead of calling
-  `mt-sdk release`, which does not exist yet.
+  pin both the SDK version and the action version to the SDK that scaffolded
+  them. The release overlay now packages plugins and attaches them to a GitHub
+  release instead of calling `mt-sdk release`, which does not exist yet.
+- Workspace projects release repo-wide: pushing one `release-YYYY.MM.DD` tag
+  (or running the workflow manually) creates a single GitHub release with every
+  plugin's package and a combined `SHA256SUMS`. The overlay also adds
+  `.github/scripts/prepare-release.sh`. Single-plugin projects still release on
+  `vX.Y.Z` tags.
+- Scaffolded files can be marked `executable`; the writer sets mode 0755.
 
 - Bumped `@maustec/mt-runtimes` dependency to its v1 release.
 
