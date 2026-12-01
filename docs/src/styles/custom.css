@@ -126,6 +126,22 @@ body {
     letter-spacing: 0.02em;
 }
 
+/* Brand watermark: fixed bottom-right, behind all content (same size and offset as the OTA site) */
+body::before {
+    content: "";
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    width: 52rem;
+    aspect-ratio: 624 / 643;
+    background: url("../assets/icon-with-shadow.svg") center / contain no-repeat;
+    opacity: 0.035;
+    transform: translate(25%, 25%);
+    pointer-events: none;
+    user-select: none;
+}
+
 code,
 pre,
 kbd {
