@@ -6,6 +6,7 @@ on:
     paths:
       - "docs/**"
       - "src/docs/**"
+      - "scripts/docs-loader.mjs"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/docs.yml"

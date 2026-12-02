@@ -190,6 +190,7 @@ export function renderDevicePage(
   lines.push("---");
   lines.push(`title: "${productName} v${api.version}"`);
   lines.push(`description: "API reference for ${productName} firmware ${api.version}"`);
+  lines.push("editUrl: false");
   if (sidebar) {
     lines.push("sidebar:");
     lines.push(`  label: "${sidebar.label}"`);
@@ -211,6 +212,7 @@ export function renderBuiltinsPage(api: ApiDescriptor): string {
   lines.push("---");
   lines.push(`title: "Plugin Runtime Builtins v${api.version}"`);
   lines.push(`description: "Core builtin operations available on all platforms running Runtime ${api.version}+"`);
+  lines.push("editUrl: false");
   lines.push("---");
   lines.push("");
   lines.push(`These operations are available on **every** platform that ships Runtime ${api.version} or later.`);

@@ -1,15 +1,16 @@
 /**
  * Maus-Tec SDK Documentation Registry
- * 
- * The documentation registry is a single source of truth for pugin/app development
+ *
+ * The documentation registry is a single source of truth for plugin/app development
  * documentation, which is then recycled by other tools to produce structured
  * documentation as needed throughout the development workflow.
  *
- * Content modules register entries here. Consumers (MCP, LSP, webview, docs site)
- * query the registry by ID or category.
+ * Entries are registered here, and consumers (MCP, LSP, webview) query the
+ * registry by ID or category.
  *
- * Content is NOT populated in this file, pleaes see individual topic modules
- * in src/docs/language/, src/docs/builtins/, etc.
+ * Content is NOT populated in this file. The built-in entries are Markdown files
+ * in docs/src/content/docs (see scripts/docs-loader.mjs), embedded at build time
+ * and registered by src/docs/content.ts. The docs site renders the same files.
  */
 
 import type { DocEntry, DocCategory } from "./types.js";
@@ -46,14 +47,14 @@ export function getDoc(id: string): DocEntry | undefined {
  * Retrieve all doc entries matching a category.
  */
 export function getDocsByCategory(category: DocCategory): DocEntry[] {
-  return [...entries.values()].filter((e) => e.category === category);
+  return [...entries.values()].filter((e) => e.category === category).sort(compareEntries);
 }
 
 /**
  * Retrieve all registered doc entries.
  */
 export function getAllDocs(): DocEntry[] {
-  return [...entries.values()];
+  return [...entries.values()].sort(compareEntries);
 }
 
 /**
@@ -61,4 +62,10 @@ export function getAllDocs(): DocEntry[] {
  */
 export function listDocIds(): string[] {
   return [...entries.keys()];
+}
+
+/** Order by `order` (entries without one last), then by title. */
+function compareEntries(a: DocEntry, b: DocEntry): number {
+  const byOrder = (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER);
+  return byOrder !== 0 ? byOrder : a.title.localeCompare(b.title);
 }

@@ -3,28 +3,15 @@
  *
  * These types define the structured documentation format consumed by:
  * - MCP server
- * - LSP hover/completion (returns summary + first example)
+ * - LSP hover/completion (returns the summary)
  * - VSCode webview (renders searchable reference)
- * - Docs site generator (produces Starlight markdown)
+ *
+ * Entries are authored as Markdown files in docs/src/content/docs, which the docs
+ * site renders directly and scripts/docs-loader.mjs reads into this shape.
  */
 
 /** Top-level category for organizing documentation entries. */
 export type DocCategory = "language" | "runtime" | "builtin" | "guide";
-
-/** A code example attached to a doc entry. */
-export interface CodeExample {
-  /** Short label for the example (e.g. "Basic pipe chain"). */
-  label: string;
-
-  /** MTP source code. */
-  mtp: string;
-
-  /** Equivalent compiled JSON output, if illustrative. */
-  json?: string;
-
-  /** Brief description of what the example demonstrates. */
-  description?: string;
-}
 
 /** A single documentation entry in the registry. */
 export interface DocEntry {
@@ -40,12 +27,15 @@ export interface DocEntry {
   /** One-line summary used in hover tooltips and completion details. */
   summary: string;
 
-  /** Full markdown body used in MCP responses, webview, and docs site. */
+  /**
+   * Full markdown body used in MCP responses, webview, and docs site.
+   * Link to other entries with `[text](doc:entry-id)`; renderers resolve these for their medium.
+   */
   body: string;
-
-  /** Optional code examples shown after the body. */
-  examples?: CodeExample[];
 
   /** IDs of related entries for cross-linking. */
   related?: string[];
+
+  /** Sort position within the category (lower first). Entries without one sort last, by title. */
+  order?: number;
 }

@@ -15,6 +15,10 @@
     "./lang": {
       "types": "./dist/lang/index.d.ts",
       "import": "./dist/lang/index.js"
+    },
+    "./docs": {
+      "types": "./dist/docs/index.d.ts",
+      "import": "./dist/docs/index.js"
     }
   },
   "bin": {
@@ -27,10 +31,16 @@
     "schemas"
   ],
   "scripts": {
+    "docs:embed": "node scripts/embed-docs.mjs",
+    "prebuild": "npm run docs:embed",
     "build": "tsc",
+    "pretest": "npm run docs:embed",
     "test": "vitest run",
+    "pretest:watch": "npm run docs:embed",
     "test:watch": "vitest",
+    "prelint": "npm run docs:embed",
     "lint": "eslint src/",
+    "pretypecheck": "npm run docs:embed",
     "typecheck": "tsc --noEmit",
     "prepack": "npm run build",
     "vscode:install": "pushd vscode && npm run vscode:install && popd",
@@ -59,7 +69,8 @@
     "eslint": "^10.1.0",
     "typescript": "^6.0.2",
     "typescript-eslint": "^8.58.0",
-    "vitest": "^4.1.2"
+    "vitest": "^4.1.2",
+    "yaml": "^2.9.1"
   },
   "dependencies": {
     "@inquirer/prompts": "^8.4.3",

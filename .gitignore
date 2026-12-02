@@ -6,6 +6,9 @@ dist/
 build/
 *.vsix
 
+# Generated from docs/src/content/docs by `npm run docs:embed`
+src/docs/content.generated.ts
+
 # Working files
 tmp/
 TODO.md

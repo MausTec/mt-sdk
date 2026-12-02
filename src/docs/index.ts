@@ -1,4 +1,4 @@
-export type { DocEntry, DocCategory, CodeExample } from "./types.js";
+export type { DocEntry, DocCategory } from "./types.js";
 export {
   registerDoc,
   registerDocs,
@@ -14,3 +14,6 @@ export {
   renderDevicePage,
   renderBuiltinsPage,
 } from "./runtime.js";
+export { SDK_DOCS, registerSdkDocs } from "./content.js";
+export { renderDocBody, resolveDocLinks } from "./render.js";
+export type { RenderOptions } from "./render.js";
