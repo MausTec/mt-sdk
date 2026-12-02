@@ -1,5 +1,8 @@
 # Maus-Tec Software Development Kit
 
+*Full documentation and language reference is available at [maustec.github.io/mt-sdk](https://maustec.github.io/mt-sdk/).*
+
+
 `mt-sdk` is the toolkit for building plugins for Maus-Tec Electronics devices,
 like the Edge-o-Matic 3000. Plugins are written in MTP, a small language made
 specifically for this job, and this SDK gives you everything you need to
