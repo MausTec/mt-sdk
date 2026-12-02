@@ -1,5 +1,6 @@
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
+import remarkDocLinks from "./plugins/remark-doc-links.mjs";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 
 // TextMate grammars shared with the VS Code extension, so docs and editor highlight identically.
@@ -22,9 +23,14 @@ const deviceGroups = existsSync(devicesDir)
       }))
   : [];
 
+const base = "/mt-sdk";
+
 export default defineConfig({
   site: "https://maustec.github.io",
-  base: "/mt-sdk",
+  base,
+  markdown: {
+    remarkPlugins: [[remarkDocLinks, { base }]],
+  },
   integrations: [
     starlight({
       title: "Maus-Tec Plugin SDK",

@@ -5,10 +5,7 @@ dist/
 # Dependencies
 node_modules/
 
-# Generated reference pages (re-created by `npm run generate`)
+# Generated reference pages (re-created by `npm run generate`).
+# reference/language/ and guides/ are hand-written and tracked.
 src/content/docs/reference/builtins/
 src/content/docs/reference/devices/
-src/content/docs/reference/language/
-
-# Keep the guides
-!src/content/docs/guides/

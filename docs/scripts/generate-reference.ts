@@ -167,40 +167,12 @@ function generateBuiltinsPages(): void {
 }
 
 // ---------------------------------------------------------------------------
-// Language reference stub (placeholder for registry-driven content)
-// ---------------------------------------------------------------------------
-
-function generateLanguagePages(): void {
-  console.log("Generating language reference stubs...");
-  cleanGeneratedDir("language");
-
-  // These will eventually be populated from the doc registry.
-  // For now, write a single index that explains the structure.
-  writePage(
-    "language/index.md",
-    [
-      "---",
-      'title: "MTP Language Reference"',
-      'description: "Syntax and semantics of the MTP plugin language"',
-      "---",
-      "",
-      "The MTP (Maus-Tec Plugin) language compiles to JSON for the Plugin Runtime.",
-      "",
-      ":::note",
-      "Language reference topics will be generated from the SDK doc registry.",
-      ":::",
-    ].join("\n"),
-  );
-}
-
-// ---------------------------------------------------------------------------
 // Main
 // ---------------------------------------------------------------------------
 
 function main(): void {
   console.log(`Output: ${docsContentRoot}\n`);
 
-  generateLanguagePages();
   generateBuiltinsPages();
   generateDevicePages();
 
