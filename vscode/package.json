@@ -78,6 +78,17 @@
                 "language": "mtp-test",
                 "scopeName": "source.mtp.test",
                 "path": "./syntaxes/mtp-test.tmLanguage.json"
+            },
+            {
+                "scopeName": "markdown.mtp.codeblock",
+                "path": "./syntaxes/markdown-mtp.tmLanguage.json",
+                "injectTo": [
+                    "text.html.markdown"
+                ],
+                "embeddedLanguages": {
+                    "meta.embedded.block.mtp": "mtp",
+                    "meta.embedded.block.mtp-test": "mtp-test"
+                }
             }
         ],
         "mcpServerDefinitionProviders": [

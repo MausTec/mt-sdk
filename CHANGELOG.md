@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- VS Code extension: `mtp` and `mtp-test` fenced code blocks in Markdown files
+  are highlighted as MTP.
+- Documentation site guides: installing the VS Code extension, simulating
+  events, a command line reference, publishing to Maus-Hub (coming soon), using
+  AI agents with the SDK, and reporting issues.
+- `CODE_OF_CONDUCT.md`.
+- The builtins reference now steers toward the language syntax: a table of
+  which operations have syntax, and a "prefer" badge on each of them.
 - `mt-sdk package`: builds plugins into deterministic `<name>-<version>.zip`
   archives with `.sha256` checksum files (installable by unzipping into a
   device's `plugins/` folder). Supports `--plugin`, `--expect-version`,

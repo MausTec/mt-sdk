@@ -14,12 +14,42 @@ import type {
 } from "@maustec/mt-runtimes";
 
 /**
+ * Builtin operations that MTP has dedicated syntax for, with the syntax to write instead.
+ * Since MTP compiles down to function calls, these have to be registered, and yes while you technically
+ * CAN call these functions directly it is very not human friendly to do so.
+ */
+export const BUILTIN_SYNTAX: Readonly<Record<string, string>> = {
+  get_config: "config.name",
+  set: "name = value",
+  add: "a + b",
+  sub: "a - b",
+  mul: "a * b",
+  div: "a / b",
+  concat: "a <> b",
+  inc: "name += 1",
+  dec: "name -= 1",
+  eq: "a == b",
+  neq: "a != b",
+  gt: "a > b",
+  lt: "a < b",
+  gte: "a >= b",
+  lte: "a <= b",
+  getbyte: "array[index]",
+  setbyte: "array[index] = value",
+};
+
+export interface RenderApiOptions {
+  /** Operation name to the MTP syntax that compiles to it. Matching functions get a "syntax" badge and a note. */
+  syntax?: Readonly<Record<string, string>>;
+}
+
+/**
  * Render a host function descriptor as a card. Badges (permission, return type)
  * sit under the heading so the details can be skimmed before reading the body.
  * `level` is the heading depth, which depends on whether a module heading precedes it.
- * TODO: Ensure this has been updated to match the latest arg parsnig/variadic action of the runtime.
+ * TODO: Ensure this has been updated to match the latest arg parsing/variadic action of the runtime.
  */
-export function renderFunctionDoc(fn: HostFunctionDescriptor, level = 4): string {
+export function renderFunctionDoc(fn: HostFunctionDescriptor, level = 4, syntax?: string): string {
   const lines: string[] = [];
 
   lines.push(`<section class="api-card api-fn">`);
@@ -28,6 +58,7 @@ export function renderFunctionDoc(fn: HostFunctionDescriptor, level = 4): string
   lines.push("");
 
   const badges: string[] = [];
+  if (syntax) badges.push(badge(syntax, "syntax", "MTP syntax that compiles to this operation"));
   if (fn.permission) badges.push(badge(fn.permission, "perm", "Permission required"));
   if (fn.returns) badges.push(badge(`→ ${fn.returns.type}`, "type", "Return type"));
   if (fn.variadic) badges.push(badge("variadic", "muted", "Accepts additional arguments"));
@@ -45,6 +76,11 @@ export function renderFunctionDoc(fn: HostFunctionDescriptor, level = 4): string
 
   if (fn.description) {
     lines.push(fn.description);
+    lines.push("");
+  }
+
+  if (syntax) {
+    lines.push(`In MTP, write \`${syntax}\` instead. The compiler emits this operation for you.`);
     lines.push("");
   }
 
@@ -132,7 +168,7 @@ export function renderEventDoc(event: EventDescriptor, level = 4): string {
 /**
  * Render a full API descriptor as a complete markdown page body.
  */
-export function renderApiPage(api: ApiDescriptor): string {
+export function renderApiPage(api: ApiDescriptor, options: RenderApiOptions = {}): string {
   const lines: string[] = [];
 
   const meta = [badge(`API v${api.version}`, "brand")];
@@ -153,7 +189,7 @@ export function renderApiPage(api: ApiDescriptor): string {
         lines.push("");
       }
       for (const fn of fns) {
-        lines.push(renderFunctionDoc(fn, mod ? 4 : 3));
+        lines.push(renderFunctionDoc(fn, mod ? 4 : 3, options.syntax?.[fn.name]));
       }
     }
   }
@@ -217,14 +253,33 @@ export function renderBuiltinsPage(api: ApiDescriptor): string {
   lines.push("");
   lines.push(`These operations are available on **every** platform that ships Runtime ${api.version} or later.`);
   lines.push("");
-  lines.push(renderApiPage(api));
+  lines.push(
+    "This is a low-level reference for what the Plugin Runtime executes. You rarely call these operations by name: " +
+      "the MTP language has syntax for most of them, and the compiler emits the matching operation. " +
+      "Prefer the syntax. It is shorter, the compiler checks it, and it reads better. " +
+      "Operations with no syntax below are called directly, like any other function.",
+  );
+  lines.push("");
+
+  const present = new Set(api.functions.map((fn) => fn.name));
+  const rows = Object.entries(BUILTIN_SYNTAX).filter(([op]) => present.has(op));
+  if (rows.length > 0) {
+    lines.push("| Instead of calling | Write |");
+    lines.push("|--------------------|-------|");
+    for (const [op, syntax] of rows) lines.push(`| \`${op}\` | \`${syntax}\` |`);
+    lines.push("");
+  }
+
+  lines.push("See the [language reference](../language/) for the syntax itself.");
+  lines.push("");
+  lines.push(renderApiPage(api, { syntax: BUILTIN_SYNTAX }));
 
   return lines.join("\n");
 }
 
 // --- Helpers -----------------------------------------------------------------
 
-type BadgeKind = "brand" | "perm" | "type" | "module" | "required" | "muted";
+type BadgeKind = "brand" | "perm" | "type" | "module" | "required" | "muted" | "syntax";
 
 /** Inline badge; styled by `.badge-*` rules in docs/src/styles/custom.css. */
 function badge(text: string, kind: BadgeKind, title?: string): string {

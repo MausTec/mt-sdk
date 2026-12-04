@@ -8,6 +8,8 @@ and works with any `.mtp` or `.test.mtp` file.
 ## Features
 
 - **Syntax highlighting** for `.mtp` plugin files and `.test.mtp` test files.
+- **Highlighting in Markdown**: fenced code blocks tagged `mtp` (or `mtp-test`)
+  are highlighted as MTP while you edit `.md` files.
 - **Live diagnostics** for `.mtp` files. Unknown variables, undefined
   functions, wrong argument counts, and other mistakes are underlined as you
   type, without needing to run `mt-sdk build` first.
