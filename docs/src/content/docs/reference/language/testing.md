@@ -16,7 +16,7 @@ mt-sdk test
 
 ## Structure
 
-```mtp
+```mtp-test
 deftest for SpeedAlert do
   mock log = (string msg) -> 0
 
@@ -66,7 +66,7 @@ After an `emit` or `call`, the name `result` holds the value it produced. Readin
 
 A `config do ... end` block inside a test replaces the plugin's defaults for that test only:
 
-```mtp
+```mtp-test
 test "respects a lower threshold" do
   config do
     int threshold = 5
@@ -83,7 +83,7 @@ Put `mock` declarations and `config` overrides at the top of the `deftest` block
 
 ## Testing functions
 
-```mtp
+```mtp-test
 test "scales 255 to max_level" do
   call map_speed(255)
   assert result == 20
@@ -96,7 +96,7 @@ Tests that read a mocked BLE write, such as `expect ble_write called with "Vibra
 
 ### Testing a driver
 
-```mtp title="plugin.mtp"
+```mtp-test title="plugin.test.mtp"
 deftest for LovenseDriver do
   mock ble_write = (string data) -> 0
 

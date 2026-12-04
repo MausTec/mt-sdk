@@ -6,7 +6,7 @@ sidebar:
 related: [functions, operators, variables]
 ---
 
-The pipe operator `|>` takes the result of the expression on its left and gives it to the call on its right. A chain reads top to bottom, in the order things happen:
+The pipe operator `|>` takes the result of the expression on its left and gives it to the call on its right. The result of the final expression in the pipe is returned as the result of the pipe itself. A chain reads top to bottom, in the order things happen:
 
 ```mtp
 speed |> to_string() |> concat("Vibrate:", $_, ";") |> ble_write()
@@ -55,7 +55,7 @@ fn vibrate_command = (int level) -> level |> to_string() |> concat("Vibrate:", $
 
 ## Things to remember
 
-- `$_` is overwritten at every step. If you need an earlier result later in the chain, assign it to a variable first.
+- `$_` is overwritten at every step. If you need an earlier result later in the chain, assign it to a variable first (psst, the `set` builtin does this, but be mindful of scope! FNs don't have scope!).
 - Every step after `|>` must be a call with parentheses, not a bare value.
 - The head of the chain can be any expression: a variable, a literal, a call.
 
@@ -63,7 +63,7 @@ fn vibrate_command = (int level) -> level |> to_string() |> concat("Vibrate:", $
 
 ### A pipe chain and its compiled JSON
 
-Each step becomes one action, with the result flowing through $_.
+Not that you should be writing or minding JSON too much, but as a demonstration of why Pipes are efficient in our runtime, consider: Each step becomes one action, with the result flowing through $_.
 
 ```mtp title="plugin.mtp"
 defplugin PipeDemo do

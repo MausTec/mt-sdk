@@ -493,6 +493,22 @@ header.header .social-icons::after {
     opacity: 0.7;
 }
 
+.badge-syntax {
+    --badge-color: var(--mt-ok);
+    --badge-bg: rgb(74 222 128 / 0.1);
+    font-family: var(--sl-font-system-mono);
+}
+
+.badge-syntax::before {
+    content: "prefer";
+    font-family: var(--sl-font);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.7;
+}
+
 .badge-required {
     --badge-color: var(--mt-bad);
     --badge-bg: rgb(248 113 113 / 0.1);

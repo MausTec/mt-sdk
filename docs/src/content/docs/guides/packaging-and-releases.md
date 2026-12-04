@@ -1,6 +1,9 @@
 ---
 title: Packaging and Releases
 description: Build workspaces, package plugins, and release them from CI.
+sidebar:
+  order: 4
+related: [cli-reference, publishing-to-maus-hub]
 ---
 
 Your `.mtp` file is the **source**. The `plugin.json` it compiles to is a
@@ -65,7 +68,7 @@ dist/packages/
 | `--json` | Machine-readable result |
 
 `mt-sdk release` is reserved for publishing these same archives to Maus-Hub.
-It is not available yet. When it is available, everybody will be pleased, and the
+It is not available yet (see [Publishing to Maus-Hub](doc:publishing-to-maus-hub)). When it is available, everybody will be pleased, and the
 sun will shine and the rain will clear up and the birds will sing and there will 
 be great harmony throughout the land.
 
@@ -91,7 +94,7 @@ should be a deliberate change. After the action runs, `mt-sdk` stays on the
 `mt-sdk init` can add ready-made `ci.yml` and `release.yml` workflows through
 the GitHub Actions overlays.
 
-### Tagging releases
+### Tagging releases 
 
 How a release is cut depends on the project:
 

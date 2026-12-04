@@ -10,7 +10,7 @@ Plugins define their own functions in two forms. Both are called with positional
 
 ## `fn`: a single expression
 
-`fn` defines a function whose body is one expression. The value of the expression is the return value.
+`fn` defines a function whose body is one expression. The value of the expression is the return value. This allows for optimizations such as embedding the expression statement inline. Think of them as things that will evetually be inlined when you call it. They have no local variables or scope.
 
 ```mtp
 # Maps a 0-255 speed value to a 0-max_level motor command value.
@@ -23,11 +23,11 @@ Because a pipe chain is a single expression, `fn` is a good way to give a name t
 fn vibrate_command = (int level) -> level |> to_string() |> concat("Vibrate:", $_, ";")
 ```
 
-You can declare a return type after the parameter list: `fn double = (int x): int -> x * 2`.
+You can declare a return type after the parameter list: `fn double = (int x): int -> x * 2`. We really like when you use types.
 
 ## `def`: a block of statements
 
-`def` defines a function with a body of statements. It can declare locals, branch, loop, and `return` a value.
+`def` defines a function with a body of statements. It can declare locals, branch, loop, and `return` a value. Unlike `fn`, this opens a new scope and performs a proper jump. You can think of this as a normal subroutine.
 
 ```mtp
 # Clamp a value into a range.
@@ -42,7 +42,7 @@ def clamp(int value, int lo, int hi): int do
 end
 ```
 
-The return type (`: int`) is optional, and so is `return`. A `def` with no `return` just runs its statements. Use `def` when the function has an effect, such as sending a command or changing a global.
+The return type (`: int`) is optional, and so is `return`. A `def` with no `return` just runs its final statement. Use `def` when the function has an effect, such as sending a command or changing a global.
 
 ## Calling
 

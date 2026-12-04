@@ -51,7 +51,7 @@ Assigning to `config.name` is an error because settings are read-only.
 
 ## The accumulator
 
-`$_` holds the value produced by the previous step of a pipe chain. See [Pipes](doc:pipes).
+`$_` holds the value produced by the previous step of a pipe chain. See [Pipes](doc:pipes). 
 
 ## The error code
 

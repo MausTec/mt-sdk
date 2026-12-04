@@ -6,7 +6,7 @@ sidebar:
 related: [variables, config, types]
 ---
 
-A plugin handles one event at a time, and its local variables disappear when the handler returns. To remember something between events, declare a **global** in a `globals do ... end` block.
+A plugin handles one event at a time, and its local variables disappear when the handler returns. To remember something between events, declare a **global** in a `globals do ... end` block. Globals will be reset when the device resets or the plugin reloads.
 
 ```mtp
 globals do

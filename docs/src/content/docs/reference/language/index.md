@@ -7,7 +7,7 @@ sidebar:
 related: [defplugin, events, getting-started]
 ---
 
-MTP (Maus-Tec Plugin) is a small language for writing plugins for Maus-Tec devices such as the Edge-o-Matic 3000. A plugin describes how a device should react to events: a Bluetooth connection, a speed change from the app, a periodic tick. You write plugins in `.mtp` files, and the SDK compiles them to the `plugin.json` that the device loads.
+MTP (Maus-Tec Plugin) is a small language for writing plugins for Maus-Tec devices such as the Edge-o-Matic 3000. A plugin describes how a device should react to events: a Bluetooth connection, a speed change from the app, a periodic tick, etc. You write plugins in `.mtp` files, and the SDK compiles them to the `plugin.json` that the device loads.
 
 ## The shape of a plugin
 

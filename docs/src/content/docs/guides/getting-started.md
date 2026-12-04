@@ -8,9 +8,7 @@ related: [overview, testing, defplugin]
 
 This guide takes you from nothing to a working plugin for the Edge-o-Matic 3000: install the SDK, scaffold a project, write a small plugin, and run it, test it and build it, all without a device.
 
-## Before you start
-
-You need **Node.js 20 or later**. Everything else, including the device runtime used to simulate your plugin, ships with the SDK.
+**Before you begin:** You need **Node.js 20 or later**. Everything else, including the device runtime used to simulate your plugin, ships with the SDK.
 
 ## 1. Install the SDK
 
@@ -32,7 +30,7 @@ mt-sdk init my-plugin
 mt-sdk init my-plugin --type plugin --display-name "My Plugin" --plugin-type feature --platforms eom3k --author "Your Name" -y
 ```
 
-It creates a folder with two files:
+It creates a folder with two or more files (depending on which overlays were enabled):
 
 ```
 my-plugin/
@@ -42,7 +40,7 @@ my-plugin/
 
 ## 3. Write the plugin
 
-Open `plugin.mtp`. The scaffold logs when a device connects or disconnects. Replace it with this version, which also warns when the speed gets too high:
+Open `plugin.mtp`. The scaffold logs when a device connects or disconnects (this is for bluetooth driver plugins, for feature type plugins, this will do nothing). If you'd like to participate in our fun and exciting hello world training program, please make the following change, which will add a warning when your speed gets too high:
 
 ```mtp
 defplugin MyPlugin do
@@ -79,9 +77,9 @@ end
 What each part does:
 
 - `defplugin MyPlugin do ... end` wraps the whole plugin. The `@` lines are metadata, including the `@platforms` the plugin supports.
-- `config` declares a setting called `threshold`. The comment above it is the label users see.
+- `config` declares a setting called `threshold`. The comment above it is the label users see. This will show up in the user interface on the device, and be persisted across reboots (if they have an SD card in, which they should, because the plugin lives there.)
 - `on :speed_change with speed do` runs whenever the device's speed changes, and `speed` holds the new value.
-- `log` writes a message. It needs no permission.
+- `log` writes a message to the USB serial console. It needs no permission.
 
 The [language reference](doc:overview) explains each of these in detail.
 
@@ -113,7 +111,7 @@ The trace shows the condition was true and `log` was called with your message. T
 
 Simulating is good for exploring. Tests keep the behaviour from breaking later. Create `tests/speed.test.mtp`:
 
-```mtp
+```mtp-test
 deftest for MyPlugin do
   mock log = (string msg) -> 0
 
@@ -154,7 +152,7 @@ mt-sdk build
 
 This compiles `plugin.mtp` to `plugin.json`, the file the device actually loads. The build also reports problems: a call to a function that does not exist on your target platform, a permission you used but did not declare, and so on.
 
-`plugin.json` is a build artifact, so keep `plugin.mtp` in version control and leave the JSON out.
+`plugin.json` is a build artifact, so keep `plugin.mtp` in version control and leave the JSON out. The default .gitignore overlay will handle this for you.
 
 ## 7. Package and install
 
@@ -170,3 +168,4 @@ This writes `dist/packages/my-plugin-0.1.0.zip` and a SHA-256 checksum. To insta
 - The Device API reference lists the host functions and events available on each device and firmware version.
 - The packaging and releases guide shows how to build and publish many plugins from CI.
 - The [eom-plugins repository](https://github.com/maustec/eom-plugins) has real plugins with tests, which are a good place to find a starting point close to what you want to build.
+ 

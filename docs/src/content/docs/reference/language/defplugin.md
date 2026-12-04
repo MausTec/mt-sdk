@@ -62,7 +62,7 @@ Host functions that touch hardware or the UI are gated by permissions such as `b
 
 BLE drivers use `match do ... end` to tell the device which hardware the plugin applies to. Each line is a predicate. The most common is `ble_name_prefix`, which matches devices whose advertised BLE name starts with the given text. The other available predicates are `ble_name`, `vid`, `pid` and `serial`.
 
-Plugins of type `"feature"` do not need a `match` block.
+Plugins of type `"feature"` do not need a `match` block, as those are automatically loaded as background event handlers.
 
 ## Examples
 

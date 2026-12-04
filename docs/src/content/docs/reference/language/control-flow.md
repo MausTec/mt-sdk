@@ -70,7 +70,7 @@ for v in $samples do
 end
 ```
 
-Plugins run on a device with a main loop, so keep loops short and bounded. A loop that never ends will stall the device.
+Plugins run on a device with a main loop and extremely limited resources, so keep loops short and bounded. A loop that never ends will stall the device.
 
 ## `return`
 
